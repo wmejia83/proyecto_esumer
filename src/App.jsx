@@ -1,13 +1,12 @@
 import {
+    useEffect,
     useState
 } from "react";
 
-
-import initialProducts
-    from "./data/products.js";
-
-import initialCategories
-    from "./data/categories.js";
+import {
+    getCategories,
+    getProducts
+} from "./services/api.js";
 
 
 import PremiumHeader
@@ -47,13 +46,17 @@ import "./Premium.css";
 
 function App() {
 
-    const [products] =
-        useState(initialProducts);
+    const [products, setProducts] =
+        useState([]);
 
+    const [categories, setCategories] =
+        useState([]);
 
-    const [categories] =
-        useState(initialCategories);
+    const [loading, setLoading] =
+        useState(true);
 
+    const [error, setError] =
+        useState("");
 
     const [cartItems, setCartItems] =
         useState([]);
@@ -76,6 +79,59 @@ function App() {
         setSelectedCategory
     ] =
         useState(null);
+
+    useEffect(
+        function() {
+
+            async function loadCatalog() {
+
+                try {
+
+                    setLoading(true);
+
+                    setError("");
+
+
+                    const [
+                        categoriesData,
+                        productsData
+                    ] =
+                        await Promise.all([
+                            getCategories(),
+                            getProducts()
+                        ]);
+
+
+                    setCategories(
+                        categoriesData.categories
+                    );
+
+
+                    setProducts(
+                        productsData.products
+                    );
+
+                } catch (error) {
+
+                    setError(
+                        error.message
+                    );
+
+                } finally {
+
+                    setLoading(false);
+
+                }
+
+            }
+
+
+            loadCatalog();
+
+        },
+        []
+    );
+
 
 
     const filteredProducts =
@@ -403,25 +459,62 @@ function App() {
                     </div>
 
 
-                    <SearchBar
-                        search={search}
-                        onSearchChange={
-                            setSearch
-                        }
-                        total={
-                            filteredProducts.length
-                        }
-                    />
+                    {
+                        loading && (
+                            <div className="catalog-message">
+                                Cargando catálogo...
+                            </div>
+                        )
+                    }
 
 
-                    <ProductGrid
-                        products={
-                            filteredProducts
-                        }
-                        onAddToCart={
-                            handleAddToCart
-                        }
-                    />
+                    {
+                        error && (
+                            <div className="catalog-message catalog-message-error">
+
+                                <strong>
+                                    No fue posible cargar el catálogo.
+                                </strong>
+
+                                <span>
+                                    {error}
+                                </span>
+
+                            </div>
+                        )
+                    }
+
+
+                    {
+                        !loading
+                        && !error
+                        && (
+                            <>
+
+                                <SearchBar
+                                    search={search}
+                                    onSearchChange={
+                                        setSearch
+                                    }
+                                    total={
+                                        filteredProducts.length
+                                    }
+                                />
+
+
+                                <ProductGrid
+                                    products={
+                                        filteredProducts
+                                    }
+                                    onAddToCart={
+                                        handleAddToCart
+                                    }
+                                />
+
+                            </>
+                        )
+                    }
+
 
                 </section>
 

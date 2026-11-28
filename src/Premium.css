@@ -5184,3 +5184,47 @@ main {
     }
 
 }
+
+
+.catalog-message {
+    width: 100%;
+
+    margin:
+        30px 0;
+
+    padding:
+        24px;
+
+    border-radius: 18px;
+
+    background:
+        #f7f8fc;
+
+    color:
+        #475467;
+
+    text-align: center;
+
+    font-size: 14px;
+}
+
+
+.catalog-message-error {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+    background:
+        #fff4f4;
+
+    color:
+        #b42318;
+}
+
+
+.catalog-message-error strong {
+    color:
+        #912018;
+}
